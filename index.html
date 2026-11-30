@@ -262,6 +262,10 @@ html,body{overflow-x:clip}
 .cover-acc:empty{display:none}
 .cover-acc .btn{padding:12px 26px;animation:pop .7s 1.2s cubic-bezier(.2,.8,.2,1) both}
 @media (max-width:640px){.sec-ofertas{padding:30px 14px 22px}}
+/* ===== Fondo que se mueve al hacer scroll ===== */
+#fondo{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#fondo i{position:absolute;left:0;top:0;width:var(--t);aspect-ratio:360/327;background:var(--accent);-webkit-mask:var(--iso) center/contain no-repeat;mask:var(--iso) center/contain no-repeat;opacity:var(--o);will-change:transform}
+#fondo b{position:absolute;left:0;top:0;width:70vmax;height:70vmax;margin:-35vmax 0 0 -35vmax;border-radius:50%;background:radial-gradient(circle,rgba(255,214,224,.10) 0%,rgba(255,214,224,.04) 35%,transparent 65%);will-change:transform}
 /* ===== Animaciones dinámicas ===== */
 @keyframes subir{from{opacity:0;transform:translateY(38px)}}
 @keyframes entraProducto{0%{opacity:0;transform:translate(70px,40px) rotate(6deg) scale(.82)}60%{opacity:1;transform:translate(-6px,-8px) rotate(-1.5deg) scale(1.03)}100%{transform:none}}
@@ -659,6 +663,36 @@ function done(){
   <p><button class="btn ghost" id="nuevo">Hacer otro pedido</button></p></div>`;
 }
 
+// Fondo animado: corazones de la marca y luces suaves que se mueven a distinta velocidad al hacer scroll
+(function(){
+  const cont = document.createElement("div"); cont.id = "fondo"; cont.setAttribute("aria-hidden", "true");
+  document.body.prepend(cont);
+  const movil = innerWidth < 640, n = movil ? 9 : 14, cor = [], luz = [];
+  for (let k = 0; k < n; k++){
+    const el = document.createElement("i"), t = movil ? 18 + (k * 37 % 34) : 22 + (k * 41 % 52);
+    el.style.setProperty("--t", t + "px"); el.style.setProperty("--o", (0.05 + (k * 13 % 9) / 100).toFixed(2));
+    cont.appendChild(el);
+    cor.push({el, x: (k * 61 % 100) / 100, y: (k * 37 % 100) / 100, v: 0.15 + (k * 17 % 50) / 100, r: (k % 2 ? 1 : -1) * (0.04 + (k * 7 % 10) / 100), t});
+  }
+  for (let k = 0; k < 2; k++){ const el = document.createElement("b"); cont.appendChild(el); luz.push(el); }
+  let pend = false;
+  function mover(){
+    pend = false;
+    const y = scrollY, W = innerWidth, H = innerHeight, alto = H + 160;
+    cor.forEach(c => {
+      const py = (((c.y * alto - y * c.v) % alto) + alto) % alto - 80;
+      const px = c.x * W + Math.sin((y * 0.002) + c.y * 6) * 30;
+      c.el.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) rotate(${(y * c.r).toFixed(1)}deg)`;
+    });
+    luz[0].style.transform = `translate3d(${(W * (0.2 + 0.25 * Math.sin(y * 0.0012))).toFixed(0)}px,${(H * (0.3 + 0.2 * Math.cos(y * 0.0009))).toFixed(0)}px,0)`;
+    luz[1].style.transform = `translate3d(${(W * (0.8 - 0.25 * Math.sin(y * 0.001 + 2))).toFixed(0)}px,${(H * (0.75 - 0.2 * Math.sin(y * 0.0011))).toFixed(0)}px,0)`;
+  }
+  mover();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // sin movimiento: el fondo queda quieto
+  const pedir = () => { if (!pend){ pend = true; requestAnimationFrame(mover); } };
+  addEventListener("scroll", pedir, {passive: true});
+  addEventListener("resize", pedir);
+})();
 let animar = true, revelar = false;   // revelar: animar la entrada de lo que aún no se ha visto, sin el desvanecido de pantalla
 // Barra de avance bajo el encabezado
 let avancePend = false;
