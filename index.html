@@ -154,7 +154,7 @@ details[open] p{animation:vin .3s ease}
 .cli:nth-child(5n+2){grid-row:span 3}
 .cli:nth-child(5n+3),.cli:nth-child(5n+4),.cli:nth-child(5n+5){grid-row:span 2}
 @media (hover:hover){.cli:hover img{transform:scale(1.06)}}
-.sec-sub{text-align:center;color:var(--muted);margin:-8px 0 16px}
+.sec-sub{text-align:center;color:var(--muted);margin:4px 0 18px}
 @media (max-width:640px){
 .clientes{grid-template-columns:1fr 1fr;grid-auto-rows:118px;gap:10px}
 .cli{border-radius:16px}
@@ -251,6 +251,17 @@ html,body{overflow-x:clip}
 .historia{padding-top:26px}
 .historia .sub{font-size:.97rem;text-align:left}
 }
+/* ===== Apartado de ofertas destacado ===== */
+.sec-ofertas{position:relative;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:38px max(18px,calc(50vw - 472px)) 30px;background:radial-gradient(90% 120% at 50% 0%,rgba(255,214,224,.16),transparent 65%),linear-gradient(135deg,#5e0f1e 0%,#3d0711 55%,#4f000b 100%);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+.sec-ofertas::before,.sec-ofertas::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1px dashed rgba(255,214,224,.25);pointer-events:none}
+.sec-ofertas::before{top:-120px;left:-90px}.sec-ofertas::after{bottom:-140px;right:-80px}
+.of-kick{text-align:center;margin:0 0 4px;font-size:.78rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--accent)}
+.sec-ofertas h2.t{font-size:clamp(2rem,6vw,2.6rem);margin-bottom:6px}
+.sec-ofertas .gift{background:var(--surface);box-shadow:0 18px 30px -20px rgba(0,0,0,.8)}
+.sec-ofertas .price .hoy{font-size:1.25rem}
+.cover-acc:empty{display:none}
+.cover-acc .btn{padding:12px 26px;animation:pop .7s 1.2s cubic-bezier(.2,.8,.2,1) both}
+@media (max-width:640px){.sec-ofertas{padding:30px 14px 22px}}
 /* ===== Animaciones dinámicas ===== */
 @keyframes subir{from{opacity:0;transform:translateY(38px)}}
 @keyframes entraProducto{0%{opacity:0;transform:translate(70px,40px) rotate(6deg) scale(.82)}60%{opacity:1;transform:translate(-6px,-8px) rotate(-1.5deg) scale(1.03)}100%{transform:none}}
@@ -288,7 +299,8 @@ h2.t.in:not(.sin)::after{animation:linea .9s .35s cubic-bezier(.2,.8,.2,1) both}
 .fila-car .rv:nth-child(2),.grid .rv:nth-child(4n+2){animation-delay:.12s}.fila-car .rv:nth-child(3),.grid .rv:nth-child(4n+3){animation-delay:.24s}.fila-car .rv:nth-child(4),.grid .rv:nth-child(4n+4){animation-delay:.36s}.fila-car .rv:nth-child(n+5){animation-delay:.42s}
 .fila-car .rv:nth-child(2) .circ,.fila-car .rv:nth-child(2) .circ img{animation-delay:.37s!important}.fila-car .rv:nth-child(3) .circ,.fila-car .rv:nth-child(3) .circ img{animation-delay:.49s!important}.fila-car .rv:nth-child(4) .circ,.fila-car .rv:nth-child(4) .circ img{animation-delay:.61s!important}
 /* Etiqueta OFERTA que late */
-.new.of{animation:latido 1.8s ease-in-out infinite}
+.new.of{left:0;right:auto;top:-16px;z-index:2;padding:7px 10px;font-size:.74rem;letter-spacing:.04em;box-shadow:0 8px 16px -8px rgba(0,0,0,.6);transform:rotate(-8deg);animation:latidoOf 1.8s ease-in-out infinite}
+@keyframes latidoOf{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(-8deg) scale(1.1)}}
 /* Botones con destello al pasar el mouse */
 .btn{position:relative;overflow:hidden}
 .btn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-130%) skewX(-20deg);pointer-events:none}
@@ -448,7 +460,7 @@ function tarjeta(p){
   const puntos = imgs.length > 1 ? `<div class="dots">${imgs.map((_, i) => `<button class="${i ? "" : "on"}" data-punto="${i}" aria-label="Ver foto ${i + 1}"></button>`).join("")}</div>` : "";
   const precio = sin ? '<span class="bs">Precio por confirmar</span>'
     : p.antes != null ? `<span class="antes">Antes: <s>${usd(p.antes)}</s></span><span class="hoy">Hoy: ${usd(p.p)}</span>` : usd(p.p);
-  return `<article class="gift">${p.antes != null ? '<span class="new of">OFERTA</span>' : ""}${p.nuevo ? '<span class="new">NEW</span>' : ""}<div class="circ">${fotos}</div>${puntos}
+  return `<article class="gift">${p.antes != null ? `<span class="new of">OFERTA -${Math.round((1 - p.p / p.antes) * 100)}%</span>` : ""}${p.nuevo ? '<span class="new">NEW</span>' : ""}<div class="circ">${fotos}</div>${puntos}
   <h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="price">${precio}</div>${accion}</article>`;
 }
 // Fotos de los productos pasando en cinta continua. Se duplica la tira para que el giro no tenga cortes.
@@ -485,7 +497,8 @@ function zona(secs){
   const html = (secs || seccionesVisibles()).map(c => {
     const car = c.items.length > 2 && !abiertas.has(c.id);
     const ctrl = c.items.length > 2 ? `<div class="fila-ctrl">${car ? `<button class="fl" data-fl="${esc(c.id)}:-1" aria-label="Anteriores">‹</button>` : ""}<button class="ver" data-ver-todos="${esc(c.id)}">${car ? "Ver todos (" + c.items.length + ")" : "Ver menos"}</button>${car ? `<button class="fl" data-fl="${esc(c.id)}:1" aria-label="Siguientes">›</button>` : ""}</div>` : "";
-    return `<section id="sec-${esc(c.id)}" class="sec"><h2 class="t">${esc(c.n)}</h2><div class="${car ? "fila-car" : "grid"}" ${car ? `data-fila="${esc(c.id)}"` : ""}>${c.items.map(tarjeta).join("")}</div>${ctrl}</section>`;
+    const of = c.id === "ofertas";
+    return `<section id="sec-${esc(c.id)}" class="sec${of ? " sec-ofertas" : ""}">${of ? '<p class="of-kick">Por tiempo limitado</p>' : ""}<h2 class="t">${esc(c.n)}</h2>${of ? `<p class="sec-sub">Precios especiales en ${c.items.length} producto${c.items.length === 1 ? "" : "s"}. Aprovecha antes de que se acaben.</p>` : ""}<div class="${car ? "fila-car" : "grid"}" ${car ? `data-fila="${esc(c.id)}"` : ""}>${c.items.map(tarjeta).join("")}</div>${ctrl}</section>`;
   });
   // «¿Cómo encargar?» va entre la primera y la segunda fila de productos
   html.splice(Math.min(1, html.length), 0, comoEncargar());
@@ -530,7 +543,7 @@ function catalog(){
   const secs = seccionesVisibles();
   const wa = "https://wa.me/" + CONFIG.whatsapp;
   const mapa = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(CONFIG.direccion);
-  return `<section class="cover">${corazones()}<h1 class="cover-logo"><span class="logo-grande" aria-hidden="true"></span><span class="solo-lector">${esc(CONFIG.tienda)}</span></h1><p class="kick">Regalos personalizados</p><a class="cover-baja" href="#historia" aria-label="Ver nuestra historia"></a></section>
+  return `<section class="cover">${corazones()}<h1 class="cover-logo"><span class="logo-grande" aria-hidden="true"></span><span class="solo-lector">${esc(CONFIG.tienda)}</span></h1><p class="kick">Regalos personalizados</p><div class="cover-acc">${PRODUCTOS.some(p => p.antes != null) ? '<button class="btn" data-sec="ofertas">Ver ofertas</button>' : ""}</div><a class="cover-baja" href="#historia" aria-label="Ver nuestra historia"></a></section>
   <section class="historia" id="historia"><h2 class="t">Nuestra historia</h2><p class="sub">${esc(CONFIG.resena)}</p><button class="btn" data-sec="${secs[0] ? secs[0].id : ""}">Ver catálogo</button></section>
   ${vitrina()}
   <nav class="chips" aria-label="Secciones del catálogo">${secs.map(c => `<button class="chip" data-sec="${esc(c.id)}">${esc(c.n)}</button>`).join("")}</nav>
@@ -670,7 +683,7 @@ function render(){
   animar = false;
   document.querySelectorAll("[data-fila]").forEach(e => { if (pos[e.dataset.fila]) e.scrollLeft = pos[e.dataset.fila]; });
   const heroNuevo = $("#app .cover");
-  if (heroViejo && heroNuevo) heroNuevo.replaceWith(heroViejo);
+  if (heroViejo && heroNuevo){ const an = heroNuevo.querySelector(".cover-acc"), av = heroViejo.querySelector(".cover-acc"); if (an && av && an.innerHTML !== av.innerHTML) av.replaceWith(an); heroNuevo.replaceWith(heroViejo); }
   flechasFilas();
 }
 
