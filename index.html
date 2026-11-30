@@ -226,6 +226,31 @@ details[open] p{animation:vin .3s ease}
 .visor .dots{margin-top:10px}
 .visor .dots button::before{background:#fff}
 .visor .dots button.on::before{background:#fff}
+/* ===== Portada horizontal con el logo ===== */
+.solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html,body{overflow-x:clip}
+.cover{position:relative;isolation:isolate;margin:-22px calc(50% - 50vw) 0;min-height:min(72vh,620px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:60px 18px 70px;text-align:center;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%,var(--soft) 0%,transparent 60%),radial-gradient(80% 70% at 50% 110%,rgba(255,214,224,.10),transparent 70%),var(--bg);border-bottom:1px solid var(--line)}
+.cover-logo{margin:0;width:min(640px,84%);line-height:0}
+.logo-grande{display:block;width:100%;aspect-ratio:640/266;background:var(--accent);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;filter:drop-shadow(0 10px 30px rgba(0,0,0,.35))}
+.cover .kick{font-size:clamp(.8rem,2.2vw,1.05rem);letter-spacing:.42em;margin:0;padding-left:.42em}
+.cover .corazones{inset:0}
+.cover-baja{position:absolute;bottom:22px;left:50%;width:26px;height:42px;margin-left:-13px;border:2px solid var(--accent);border-radius:14px;opacity:.75}
+.cover-baja::before{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--accent);animation:rueda 1.6s ease-in-out infinite}
+@keyframes rueda{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+@keyframes entraLogo{0%{opacity:0;transform:scale(.82);filter:blur(10px)}60%{opacity:1;filter:blur(0)}100%{transform:scale(1)}}
+.cover-logo{animation:entraLogo 1.3s .15s cubic-bezier(.2,.8,.2,1) both}
+.cover .kick{animation:subir .9s .8s cubic-bezier(.2,.8,.2,1) both}
+.cover-baja{animation:subir .8s 1.3s cubic-bezier(.2,.8,.2,1) both}
+.historia{max-width:720px;margin:0 auto;padding:34px 0 10px;text-align:center;scroll-margin-top:70px}
+.historia .sub{white-space:pre-line;margin:0 auto 22px;max-width:62ch;font-size:1.02rem}
+@media (max-width:640px){
+.cover{margin-top:-16px;min-height:min(58vh,460px);padding:44px 14px 64px;gap:14px}
+.cover-logo{width:88%}
+.cover .kick{letter-spacing:.3em;padding-left:.3em}
+.historia{padding-top:26px}
+.historia .sub{font-size:.97rem;text-align:left}
+}
 /* ===== Animaciones dinámicas ===== */
 @keyframes subir{from{opacity:0;transform:translateY(38px)}}
 @keyframes entraProducto{0%{opacity:0;transform:translate(70px,40px) rotate(6deg) scale(.82)}60%{opacity:1;transform:translate(-6px,-8px) rotate(-1.5deg) scale(1.03)}100%{transform:none}}
@@ -503,10 +528,10 @@ const corazones = () => `<div class="corazones" aria-hidden="true">${[[8,22,13,0
   .map(([x, t, d, w, o]) => `<i style="--x:${x}%;--t:${t}px;--d:${d}s;--w:${w}s;--o:${o};--r:${(x % 2 ? -1 : 1) * 30}deg"></i>`).join("")}</div>`;
 function catalog(){
   const secs = seccionesVisibles();
-  const foto = CONFIG.fotoPortada ? `<img src="${esc(CONFIG.fotoPortada)}" alt="${esc(CONFIG.tienda)}">` : `<span class="iso" aria-hidden="true"></span>`;
   const wa = "https://wa.me/" + CONFIG.whatsapp;
   const mapa = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(CONFIG.direccion);
-  return `<section class="hero"><div><p class="kick">Regalos personalizados</p><h1>${esc(CONFIG.tienda)}</h1><p class="sub">${esc(CONFIG.resena)}</p><button class="btn" data-sec="${secs[0] ? secs[0].id : ""}">Ver catálogo</button></div><div class="portada">${foto}</div>${corazones()}</section>
+  return `<section class="cover">${corazones()}<h1 class="cover-logo"><span class="logo-grande" aria-hidden="true"></span><span class="solo-lector">${esc(CONFIG.tienda)}</span></h1><p class="kick">Regalos personalizados</p><a class="cover-baja" href="#historia" aria-label="Ver nuestra historia"></a></section>
+  <section class="historia" id="historia"><h2 class="t">Nuestra historia</h2><p class="sub">${esc(CONFIG.resena)}</p><button class="btn" data-sec="${secs[0] ? secs[0].id : ""}">Ver catálogo</button></section>
   ${vitrina()}
   <nav class="chips" aria-label="Secciones del catálogo">${secs.map(c => `<button class="chip" data-sec="${esc(c.id)}">${esc(c.n)}</button>`).join("")}</nav>
   <div class="buscar" role="search"><input type="search" id="q" value="${esc(busqueda)}" placeholder="Buscar productos…" aria-label="Buscar productos" autocomplete="off" enterkeyhint="search">${busqueda ? '<button class="limpiar" id="limpiar" aria-label="Borrar búsqueda">×</button>' : ""}</div>
@@ -630,7 +655,7 @@ window.addEventListener("scroll", () => {
 }, {passive: true});
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.12}) : null;
 function render(){
-  const heroViejo = view === "cat" ? $("#app .hero") : null;
+  const heroViejo = view === "cat" ? $("#app .cover") : null;
   const pos = {}; document.querySelectorAll("[data-fila]").forEach(e => pos[e.dataset.fila] = e.scrollLeft);
   $("#app").innerHTML = view==="cat" ? catalog() : view==="cart" ? cartView() : view==="pay" ? payView() : done();
   $("#cartBtn").textContent = "Carrito (" + count() + ")";
@@ -644,8 +669,8 @@ function render(){
   });
   animar = false;
   document.querySelectorAll("[data-fila]").forEach(e => { if (pos[e.dataset.fila]) e.scrollLeft = pos[e.dataset.fila]; });
-  const heroNuevo = $("#app .hero");
-  if (heroViejo && heroNuevo){ const b = heroNuevo.querySelector("[data-sec]"), bv = heroViejo.querySelector("[data-sec]"); if (b && bv) bv.dataset.sec = b.dataset.sec; heroNuevo.replaceWith(heroViejo); }
+  const heroNuevo = $("#app .cover");
+  if (heroViejo && heroNuevo) heroNuevo.replaceWith(heroViejo);
   flechasFilas();
 }
 
